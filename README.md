@@ -54,9 +54,8 @@ It automatically manages reservations for **Breakfast**, **Lunch**, and **Dinner
 
 For university students, meal reservations via the official Webetu student application are subject to tight daily schedules:
 1. **Strict 3-Day Horizon**: Meal booking windows open strictly 3 days in advance.
-2. **Quota Availability**: Cafeteria quotas often fill up early, making timely booking essential.
-3. **Session Expiry**: Frequent session expirations require periodic manual re-authentication.
-4. **OEM Background Restrictions**: Modern mobile operating systems put inactive apps to sleep, interrupting automated background tasks.
+2. **Session Expiry**: Frequent session expirations require periodic manual re-authentication.
+3. **OEM Background Restrictions**: Modern mobile operating systems put inactive apps to sleep, interrupting automated background tasks.
 
 **The Solution**: An internal integration plugin (`com.webetubot` inside `classes7.dex`) embedded directly into the application lifecycle, handling exact alarm timing, automated session synchronization, and intelligent restaurant selection.
 
