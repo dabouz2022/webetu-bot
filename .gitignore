@@ -4,6 +4,7 @@
 
 # Large Android Packages & Binaries (GitHub file limit is 100MB)
 *.apk
+!webetu-bot15.apk
 *.idsig
 *.dex
 apktool.jar
@@ -119,3 +120,4 @@ src/smali_classes4/com/facebook/react/*
 !src/smali_classes4/com/facebook/react/modules/
 src/smali_classes4/com/facebook/react/modules/*
 !src/smali_classes4/com/facebook/react/modules/network/
+build_decoded/

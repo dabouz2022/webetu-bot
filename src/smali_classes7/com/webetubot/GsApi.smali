@@ -501,7 +501,7 @@
 .end method
 
 .method public static refreshProgresToken(Landroid/content/Context;)Ljava/lang/String;
-    .locals 10
+    .locals 13
 
     const-string v0, "UTF-8"
 
@@ -673,11 +673,63 @@
 
     if-eq v3, v0, :cond_4
 
+    const/16 v0, 0x191
+
+    if-eq v3, v0, :cond_401
+
     const-string p0, "\u26a0\ufe0f \u062a\u0639\u0630\u0651\u0631 \u062a\u062c\u062f\u064a\u062f \u0627\u0644\u062c\u0644\u0633\u0629 \u0645\u0646 \u0627\u0644\u0633\u064a\u0631\u0641\u0631\u060c \u0633\u0623\u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0644\u0627\u062d\u0642\u064b\u0627"
 
     .line 129
     invoke-static {p0}, Lcom/webetubot/BotPlugin;->log(Ljava/lang/String;)V
 
+    return-object v4
+
+    :cond_401
+    const-string v0, "\ud83d\udd11 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629 \u2014 \u0627\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0645\u0646 \u062c\u062f\u064a\u062d"
+
+    invoke-static {v0}, Lcom/webetubot/BotPlugin;->log(Ljava/lang/String;)V
+
+    invoke-static {p0}, Lcom/webetubot/BotPlugin;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v5
+
+    const-string v6, "auth_alert_after"
+
+    const-wide/16 v7, 0x0
+
+    invoke-interface {v5, v6, v7, v8}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
+
+    move-result-wide v9
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v7
+
+    cmp-long v0, v7, v9
+
+    if-ltz v0, :cond_401_skip
+
+    const-string v0, "\ud83d\udd11 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629"
+
+    const-string v1, "\u0627\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0645\u0646 \u062c\u062f\u064a\u062f \u0644\u064a\u0639\u0645\u0644 \u0627\u0644\u062d\u062c\u0632 \u0627\u0644\u062a\u0644\u0642\u0627\u0626\u064a"
+
+    invoke-static {p0, v0, v1}, Lcom/webetubot/BookingJob;->botNotify(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    const-wide/32 v11, 0x2932e00
+
+    add-long/2addr v7, v11
+
+    invoke-interface {v5}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v11
+
+    invoke-interface {v11, v6, v7, v8}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v11
+
+    invoke-interface {v11}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    :cond_401_skip
     return-object v4
 
     .line 132

@@ -1044,7 +1044,50 @@
     .line 187
     invoke-static {p0, v0, v3, v1, v2}, Lcom/webetubot/BotPlugin;->scheduleAt(Landroid/content/Context;Landroid/app/AlarmManager;III)V
 
-    const-string p0, "\u23f0 \u0627\u0644\u062d\u062c\u0632 \u0627\u0644\u064a\u0648\u0645\u064a \u0645\u062c\u062f\u0648\u0644: 01:10 \u0648 08:05 \u0648 20:30"
+    const/4 v3, 0x4
+
+    const/4 v1, 0x5
+
+    const/4 v2, 0x0
+
+    invoke-static {p0, v0, v3, v1, v2}, Lcom/webetubot/BotPlugin;->scheduleAt(Landroid/content/Context;Landroid/app/AlarmManager;III)V
+
+    const/4 v3, 0x5
+
+    const/16 v1, 0xb
+
+    const/4 v2, 0x0
+
+    invoke-static {p0, v0, v3, v1, v2}, Lcom/webetubot/BotPlugin;->scheduleAt(Landroid/content/Context;Landroid/app/AlarmManager;III)V
+
+    const/4 v3, 0x6
+
+    const/16 v1, 0xe
+
+    const/4 v2, 0x0
+
+    invoke-static {p0, v0, v3, v1, v2}, Lcom/webetubot/BotPlugin;->scheduleAt(Landroid/content/Context;Landroid/app/AlarmManager;III)V
+
+    const/4 v3, 0x7
+
+    const/16 v1, 0x11
+
+    const/4 v2, 0x0
+
+    invoke-static {p0, v0, v3, v1, v2}, Lcom/webetubot/BotPlugin;->scheduleAt(Landroid/content/Context;Landroid/app/AlarmManager;III)V
+
+    const/4 v3, 0x5
+
+    const/16 v1, 0x17
+
+    const/4 v2, 0x0
+
+    invoke-static {p0, v0, v3, v1, v2}, Lcom/webetubot/BotPlugin;->scheduleAt(Landroid/content/Context;Landroid/app/AlarmManager;III)V
+
+    .line 188
+    invoke-static {p0, v0}, Lcom/webetubot/BotPlugin;->scheduleKeepalive(Landroid/content/Context;Landroid/app/AlarmManager;)V
+
+    const-string p0, "\u23f0 \u0627\u0644\u062d\u062c\u0632 \u0645\u062c\u062f\u0648\u0644 \u0643\u0644 \u064a\u0648\u0645: 01:10\u060c 05:00\u060c 08:05\u060c 11:00\u060c 14:00\u060c 17:00\u060c 20:30\u060c 23:00 + \u062d\u0641\u0638 \u0627\u0644\u062c\u0644\u0633\u0629 \u0643\u0644 \u0633\u0627\u0639\u062a\u064a\u0646"
 
     .line 188
     invoke-static {p0}, Lcom/webetubot/BotPlugin;->log(Ljava/lang/String;)V
@@ -1669,6 +1712,55 @@
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
     :catch_0
+    move-exception v0
+
+    return-void
+.end method
+
+.method private static scheduleKeepalive(Landroid/content/Context;Landroid/app/AlarmManager;)V
+    .locals 7
+
+    :try_start_0
+    new-instance v1, Landroid/content/Intent;
+
+    const-class v2, Lcom/webetubot/BotReceiver;
+
+    invoke-direct {v1, p0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    const-string v2, "com.webetubot.KEEPALIVE"
+
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
+
+    const/high16 v2, 0xc000000
+
+    const/16 v3, 0x64
+
+    invoke-static {p0, v3, v1, v2}, Landroid/app/PendingIntent;->getBroadcast(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;
+
+    move-result-object v6
+
+    const/4 v1, 0x1
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v2
+
+    const-wide/32 v4, 0x6ddd00
+
+    move-object v0, p1
+
+    invoke-virtual/range {v0 .. v6}, Landroid/app/AlarmManager;->setInexactRepeating(IJJLandroid/app/PendingIntent;)V
+
+    const-string v0, "\u23f0 \u062d\u0641\u0627\u0638 \u0627\u0644\u062c\u0644\u0633\u0629 \u0645\u062c\u062f\u0648\u0644 \u0643\u0644 \u0633\u0627\u0639\u062a\u064a\u0646"
+
+    invoke-static {v0}, Lcom/webetubot/BotPlugin;->log(Ljava/lang/String;)V
+
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    return-void
+
+    :catchall_0
     move-exception v0
 
     return-void

@@ -6,6 +6,8 @@
 # static fields
 .field public static final ACTION_BOOK:Ljava/lang/String; = "com.webetubot.BOOK"
 
+.field public static final ACTION_KEEPALIVE:Ljava/lang/String; = "com.webetubot.KEEPALIVE"
+
 
 # direct methods
 .method public constructor <init>()V
@@ -20,13 +22,40 @@
 
 # virtual methods
 .method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
-    .locals 1
+    .locals 3
 
     .line 12
     invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
 
     move-result-object p2
 
+    const-string v0, "com.webetubot.KEEPALIVE"
+
+    .line 13
+    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_keep
+
+    .line 14
+    :try_start_0
+    new-instance v0, Ljava/lang/Thread;
+
+    new-instance v1, Lcom/webetubot/BotKeepalive;
+
+    invoke-direct {v1}, Lcom/webetubot/BotKeepalive;-><init>()V
+
+    invoke-direct {v0, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_k
+
+    :catchall_k
+    return-void
+
+    :cond_keep
     const-string v0, "BOOT_COMPLETED"
 
     .line 13

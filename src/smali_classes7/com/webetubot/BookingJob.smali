@@ -31,7 +31,7 @@
     return-void
 .end method
 
-.method private static botNotify(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+.method public static botNotify(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
     .locals 3
 
     const-string v0, "\ud83d\udd14 \u0625\u0634\u0639\u0627\u0631: "
@@ -762,10 +762,12 @@
 
     if-nez v8, :cond_4
 
-    const-string v0, "Could not refresh login token"
+    const-string v0, "\u062a\u0639\u0630\u0651\u0631 \u062a\u062c\u062f\u064a\u062f \u0627\u0644\u062c\u0644\u0633\u0629 \u2014 \u0627\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u062b\u0645 \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0644\u0627\u062d\u0642\u064b\u0627"
 
     .line 38
     invoke-static {v1, v9, v0}, Lcom/webetubot/BookingJob;->botNotify(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-static/range {p0 .. p0}, Lcom/webetubot/BookingJob;->scheduleRetry(Landroid/content/Context;)V
 
     return-void
 
@@ -794,10 +796,12 @@
     goto :goto_0
 
     :cond_5
-    const-string v0, "Server session could not be established"
+    const-string v0, "\u062a\u0639\u0630\u0651\u0631 \u0641\u062a\u062d \u062c\u0644\u0633\u0629 \u0627\u0644\u062d\u062c\u0632 \u2014 \u0633\u0623\u0639\u064a\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629"
 
     .line 46
     invoke-static {v1, v9, v0}, Lcom/webetubot/BookingJob;->botNotify(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-static/range {p0 .. p0}, Lcom/webetubot/BookingJob;->scheduleRetry(Landroid/content/Context;)V
 
     return-void
 
@@ -1706,6 +1710,8 @@
     .line 126
     invoke-static {v0}, Lcom/webetubot/BotPlugin;->log(Ljava/lang/String;)V
 
+    invoke-static/range {p0 .. p0}, Lcom/webetubot/BookingJob;->clearRetry(Landroid/content/Context;)V
+
     return-void
 
     .line 132
@@ -2047,4 +2053,130 @@
     move-result-object p0
 
     return-object p0
+.end method
+
+.method private static scheduleRetry(Landroid/content/Context;)V
+    .locals 7
+
+    :try_start_0
+    invoke-static {p0}, Lcom/webetubot/BotPlugin;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, "retry_count"
+
+    const/4 v2, 0x0
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result v3
+
+    const/4 v4, 0x6
+
+    if-le v3, v4, :cond_ok
+
+    return-void
+
+    :cond_ok
+    add-int/lit8 v3, v3, 0x1
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v5
+
+    invoke-interface {v5, v1, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v6
+
+    invoke-interface {v6}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    const-string v0, "alarm"
+
+    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/app/AlarmManager;
+
+    new-instance v1, Landroid/content/Intent;
+
+    const-class v2, Lcom/webetubot/BotReceiver;
+
+    invoke-direct {v1, p0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    const-string v2, "com.webetubot.BOOK"
+
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
+
+    const/high16 v2, 0xc000000
+
+    const/16 v3, 0x4d
+
+    invoke-static {p0, v3, v1, v2}, Landroid/app/PendingIntent;->getBroadcast(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;
+
+    move-result-object v1
+
+    const/4 v2, 0x0
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v3
+
+    const-wide/32 v5, 0x124f80
+
+    add-long/2addr v3, v5
+
+    invoke-virtual {v0, v2, v3, v4, v1}, Landroid/app/AlarmManager;->setAndAllowWhileIdle(IJLandroid/app/PendingIntent;)V
+
+    const-string v0, "\ud83d\udd04 \u0633\u0623\u0639\u064a\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0628\u0639\u062f \u0642\u0644\u064a\u0644"
+
+    invoke-static {v0}, Lcom/webetubot/BotPlugin;->log(Ljava/lang/String;)V
+
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    return-void
+
+    :catchall_0
+    move-exception v0
+
+    return-void
+.end method
+
+.method private static clearRetry(Landroid/content/Context;)V
+    .locals 4
+
+    :try_start_0
+    invoke-static {p0}, Lcom/webetubot/BotPlugin;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, "retry_count"
+
+    invoke-interface {v0, v1}, Landroid/content/SharedPreferences;->contains(Ljava/lang/String;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_end
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v3
+
+    invoke-interface {v3, v1}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v3
+
+    invoke-interface {v3}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    :cond_end
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    return-void
+
+    :catchall_0
+    move-exception v0
+
+    return-void
 .end method

@@ -123,14 +123,15 @@ flowchart TD
     - **Dinner (Meal 3)** → Residence Cafeteria.
   - **Data Sanitization**: Automatically trims unexpected trailing whitespace or tab characters in cafeteria identifiers.
 
-### 4. Exact Background Scheduling & Persistence
+### 4. Exact Background Scheduling & Persistence (v15)
 - Built using `BotReceiver.smali` and `AlarmManager.setAndAllowWhileIdle()`:
   - Listens for `android.intent.action.BOOT_COMPLETED` so alarms persist across phone restarts.
   - Listens for custom execution broadcast `com.webetubot.BOOK`.
-- **Three-Run Daily Schedule**:
-  1. `01:10`: Runs immediately after midnight to capture the newly available 3rd day.
-  2. `08:05`: Morning backup and verification run.
-  3. `20:30`: Evening confirmation run.
+- **Eight-Run Daily Schedule (v15)**:
+  `01:10, 05:00, 08:05, 11:00, 14:00, 17:00, 20:30, 23:00` — one run shortly after the 3rd day opens at midnight, plus 7 backup/verification runs spread across the day so a transient network/server failure can never lose a full day.
+- **Session Keepalive (v15)**: a repeating `com.webetubot.KEEPALIVE` alarm every **2 hours** (`scheduleKeepalive` in `BotPlugin.smali`, request code 100) runs `GsApi.refreshProgresToken` on a background thread (`BotKeepalive.smali`) and rewrites the fresh token into the app's SecureStore — the app effectively never logs out, and booking runs always start with a fresh token.
+- **Auto-Retry on Failure (v15)**: if a booking run fails (login/session errors), `scheduleRetry` in `BookingJob.smali` re-schedules the run **20 minutes later** (request code 77), up to **6 consecutive retries** (pref `retry_count`, reset by `clearRetry` whenever a run ends successfully).
+- **Clear 401 Diagnostics (v15)**: `GsApi.refreshProgresToken` detects HTTP 401 (stolen/changed password scenario), logs `🔑 بيانات الدخول غير صحيحة — افتح التطبيق وسجّل الدخول من جديد` and shows a notification **at most once per 12 hours** (pref `auth_alert_after`) instead of a generic English error. BookingJob's failure notifications were also rewritten in plain Arabic.
 
 ### 5. Native Arabic RTL In-App Dashboard
 - Injects a discrete control button `🤖 بوت الحجز` into the primary navigation view.
@@ -254,9 +255,14 @@ chmod +x build.sh
 
 ### Manual Step-by-Step Build
 
+> **⚠️ Important (v15+):** the git-tracked `src/` tree is intentionally **resource-stripped** (stock res/assets/libs are gitignored). Building directly from `src/` fails on missing resources. The real build flow is:
+> 1. `java -jar apktool.jar d installed.apk -o build_decoded -f` (decode the last installed APK — contains all stock resources + previous plugin smali)
+> 2. Overlay: copy `src/AndroidManifest.xml` and the 5 plugin files from `src/smali_classes7/com/webetubot/` (`BotPlugin`, `BookingJob`, `BotReceiver`, `GsApi`, `BotKeepalive`) into `build_decoded/`
+> 3. Build from `build_decoded`:
+
 ```bash
-# 1. Recompile source directory
-java -jar apktool.jar b src -o rebuilt.apk
+# 1. Recompile the merged decode directory
+java -jar apktool.jar b build_decoded -o rebuilt.apk
 
 # 2. 16KB Page Alignment (Required for modern Android versions)
 bt/android-14/zipalign -p -f 16384 rebuilt.apk rebuilt_aligned.apk
